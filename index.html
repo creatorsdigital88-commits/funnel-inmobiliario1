@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C9A96E;
+  --gold-light:#E8D5A3;
+  --dark:#0A0A0A;
+  --dark2:#111111;
+  --dark3:#1A1A1A;
+  --text:#F5F0E8;
+  --text-muted:#8A8070;
+  --border:#2A2520;
+}
+body{
+  background:var(--dark);
+  color:var(--text);
+  font-family:'Montserrat',sans-serif;
+  font-weight:300;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+.bg-pattern{
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(201,169,110,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 80% 80%, rgba(201,169,110,0.04) 0%, transparent 50%);
+  pointer-events:none;z-index:0;
+}
+.container{
+  max-width:600px;margin:0 auto;
+  padding:48px 24px 80px;
+  position:relative;z-index:1;
+}
+
+/* PROGRESS */
+.progress-bar{
+  display:flex;gap:8px;margin-bottom:48px;
+  justify-content:center;
+}
+.step-dot{
+  width:32px;height:2px;
+  background:var(--border);
+  transition:background 0.5s ease;
+  border-radius:2px;
+}
+.step-dot.active{background:var(--gold);}
+.step-dot.done{background:rgba(201,169,110,0.4);}
+
+/* HEADER */
+.brand{
+  text-align:center;
+  margin-bottom:56px;
+}
+.brand-tag{
+  font-size:10px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px;
+  font-weight:500;
+}
+.brand-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:38px;font-weight:300;
+  line-height:1.15;
+  color:var(--text);
+}
+.brand-title em{font-style:italic;color:var(--gold-light);}
+.brand-sub{
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text-muted);margin-top:14px;
+  font-weight:400;
+}
+.gold-line{
+  width:48px;height:1px;
+  background:var(--gold);
+  margin:20px auto;
+  opacity:0.6;
+}
+
+/* SCREENS */
+.screen{display:none;animation:fadeUp 0.5s ease forwards;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* QUESTION */
+.q-number{
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:12px;font-weight:500;
+}
+.q-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px;font-weight:300;
+  line-height:1.4;
+  margin-bottom:32px;
+  color:var(--text);
+}
+.options{display:flex;flex-direction:column;gap:10px;}
+.option{
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--text);
+  padding:16px 20px;
+  cursor:pointer;
+  text-align:left;
+  font-family:'Montserrat',sans-serif;
+  font-size:13px;font-weight:300;
+  letter-spacing:0.5px;
+  border-radius:2px;
+  transition:all 0.25s ease;
+  display:flex;align-items:center;gap:14px;
+  position:relative;overflow:hidden;
+}
+.option::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:0;background:rgba(201,169,110,0.06);
+  transition:width 0.3s ease;
+}
+.option:hover{border-color:var(--gold);color:var(--gold-light);}
+.option:hover::before{width:100%;}
+.option.selected{
+  border-color:var(--gold);
+  background:rgba(201,169,110,0.08);
+  color:var(--gold-light);
+}
+.opt-icon{
+  width:20px;height:20px;min-width:20px;
+  border:1px solid var(--border);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;
+  transition:all 0.25s;
+}
+.option:hover .opt-icon,.option.selected .opt-icon{
+  border-color:var(--gold);
+  background:rgba(201,169,110,0.15);
+  color:var(--gold);
+}
+
+/* BTN */
+.btn{
+  margin-top:28px;
+  width:100%;
+  padding:16px;
+  background:transparent;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  font-family:'Montserrat',sans-serif;
+  font-size:11px;letter-spacing:3px;text-transform:uppercase;
+  font-weight:500;
+  cursor:pointer;
+  transition:all 0.3s ease;
+  border-radius:2px;
+  position:relative;overflow:hidden;
+}
+.btn::after{
+  content:'';position:absolute;inset:0;
+  background:var(--gold);
+  transform:translateX(-100%);
+  transition:transform 0.3s ease;
+  z-index:-1;
+}
+.btn:hover{color:var(--dark);}
+.btn:hover::after{transform:translateX(0);}
+.btn:disabled{opacity:0.3;cursor:not-allowed;pointer-events:none;}
+
+/* SUCCESS SCREEN */
+.success-screen{text-align:center;padding:20px 0;}
+.success-icon{
+  width:64px;height:64px;margin:0 auto 28px;
+  border:1px solid var(--gold);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;
+  animation:pulseGold 2s ease infinite;
+}
+@keyframes pulseGold{
+  0%,100%{box-shadow:0 0 0 0 rgba(201,169,110,0.3)}
+  50%{box-shadow:0 0 0 12px rgba(201,169,110,0)}
+}
+.success-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:32px;font-weight:300;
+  margin-bottom:12px;
+  color:var(--gold-light);
+}
+.success-sub{
+  font-size:12px;letter-spacing:1px;
+  color:var(--text-muted);
+  line-height:1.8;margin-bottom:36px;
+}
+.wa-btn{
+  display:inline-flex;align-items:center;gap:12px;
+  background:#25D366;
+  color:#fff;
+  padding:16px 36px;
+  border-radius:2px;
+  text-decoration:none;
+  font-family:'Montserrat',sans-serif;
+  font-size:12px;letter-spacing:2px;text-transform:uppercase;
+  font-weight:500;
+  transition:all 0.3s;
+  border:none;cursor:pointer;
+}
+.wa-btn:hover{background:#1fb356;transform:translateY(-1px);}
+.wa-icon{font-size:18px;}
+
+/* REJECT SCREEN */
+.reject-screen{text-align:center;padding:20px 0;}
+.reject-icon{
+  font-size:32px;margin-bottom:24px;opacity:0.5;
+}
+.reject-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;font-weight:300;
+  margin-bottom:12px;color:var(--text-muted);
+}
+.reject-sub{
+  font-size:12px;letter-spacing:0.5px;
+  color:var(--text-muted);line-height:1.9;
+  max-width:400px;margin:0 auto;
+}
+
+/* DIVIDER */
+.screen-divider{
+  border:none;border-top:1px solid var(--border);
+  margin:32px 0;
+}
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+<div class="container">
+
+  <!-- BRAND HEADER -->
+  <div class="brand">
+    <div class="brand-tag">Acceso Exclusivo</div>
+    <div class="brand-title">Inversión<br><em>Inmobiliaria</em> PrediosUrabá</div>
+    <div class="gold-line"></div>
+    <div class="brand-sub">Portafolio selecto · Activos +$180M COP</div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar" id="progressBar">
+    <div class="step-dot active" id="dot0"></div>
+    <div class="step-dot" id="dot1"></div>
+    <div class="step-dot" id="dot2"></div>
+  </div>
+
+  <!-- PREGUNTA 1 -->
+  <div class="screen active" id="screen0">
+    <div class="q-number">Pregunta 01 / 03</div>
+    <div class="q-text">¿Cuál es tu capacidad de inversión disponible para activos inmobiliarios?</div>
+    <div class="options">
+      <button class="option" onclick="selectOption(0,0,false)" id="opt0-0">
+        <span class="opt-icon">A</span>Menos de $50 millones COP
+      </button>
+      <button class="option" onclick="selectOption(0,1,false)" id="opt0-1">
+        <span class="opt-icon">B</span>Entre $50M y $180M COP
+      </button>
+      <button class="option" onclick="selectOption(0,2,true)" id="opt0-2">
+        <span class="opt-icon">C</span>Entre $180M y $500M COP
+      </button>
+      <button class="option" onclick="selectOption(0,3,true)" id="opt0-3">
+        <span class="opt-icon">D</span>Más de $500 millones COP
+      </button>
+    </div>
+    <button class="btn" id="btn0" disabled onclick="nextScreen(0)">Continuar →</button>
+  </div>
+
+  <!-- PREGUNTA 2 -->
+  <div class="screen" id="screen1">
+    <div class="q-number">Pregunta 02 / 03</div>
+    <div class="q-text">¿En qué etapa estás con respecto a esta inversión?</div>
+    <div class="options">
+      <button class="option" onclick="selectOption(1,0,false)" id="opt1-0">
+        <span class="opt-icon">A</span>Solo estoy explorando por curiosidad
+      </button>
+      <button class="option" onclick="selectOption(1,1,false)" id="opt1-1">
+        <span class="opt-icon">B</span>Estoy ahorrando para llegar a ese monto
+      </button>
+      <button class="option" onclick="selectOption(1,2,true)" id="opt1-2">
+        <span class="opt-icon">C</span>Tengo el capital disponible y busco la oportunidad correcta
+      </button>
+      <button class="option" onclick="selectOption(1,3,true)" id="opt1-3">
+        <span class="opt-icon">D</span>Estoy en proceso de liquidar activos para reinvertir
+      </button>
+    </div>
+    <button class="btn" id="btn1" disabled onclick="nextScreen(1)">Continuar →</button>
+  </div>
+
+  <!-- PREGUNTA 3 -->
+  <div class="screen" id="screen2">
+    <div class="q-number">Pregunta 03 / 03</div>
+    <div class="q-text">¿En cuánto tiempo estarías listo para concretar una inversión si encuentras el activo ideal?</div>
+    <div class="options">
+      <button class="option" onclick="selectOption(2,0,false)" id="opt2-0">
+        <span class="opt-icon">A</span>No tengo claro aún
+      </button>
+      <button class="option" onclick="selectOption(2,1,false)" id="opt2-1">
+        <span class="opt-icon">B</span>En 3 a 6 meses
+      </button>
+      <button class="option" onclick="selectOption(2,2,true)" id="opt2-2">
+        <span class="opt-icon">C</span>En el próximo mes
+      </button>
+      <button class="option" onclick="selectOption(2,3,true)" id="opt2-3">
+        <span class="opt-icon">D</span>De inmediato / esta semana
+      </button>
+    </div>
+    <button class="btn" id="btn2" disabled onclick="finish()">Ver resultado →</button>
+  </div>
+
+  <!-- ÉXITO -->
+  <div class="screen" id="screenSuccess">
+    <div class="success-screen">
+      <div class="success-icon">✦</div>
+      <div class="q-number" style="justify-content:center;display:block">Perfil verificado</div>
+      <div class="success-title">Tienes acceso<br>al portafolio exclusivo</div>
+      <div class="gold-line"></div>
+      <div class="success-sub">
+        Tu perfil cumple los criterios de acceso.<br>
+        Un asesor especializado te atenderá<br>directamente por WhatsApp.
+      </div>
+      <a class="wa-btn" href="https://wa.me/573202102110?text=Hola%2C%20completé%20el%20formulario%20de%20inversión%20inmobiliaria%20y%20me%20gustaría%20conocer%20el%20portafolio." target="_blank">
+        <span class="wa-icon">💬</span>Abrir WhatsApp ahora
+      </a>
+    </div>
+  </div>
+
+  <!-- DESCARTE -->
+  <div class="screen" id="screenReject">
+    <div class="reject-screen">
+      <div class="reject-icon">◇</div>
+      <div class="reject-title">Gracias por<br>tu interés</div>
+      <hr class="screen-divider">
+      <div class="reject-sub">
+        En este momento nuestro portafolio está diseñado para un perfil de inversión específico.<br><br>
+        Guardaremos tu información y te contactaremos cuando tengamos oportunidades que se ajusten a tu perfil.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const answers = [null, null, null];
+const qualify = [null, null, null];
+
+function selectOption(q, opt, isQualified) {
+  // Deselect all options for this question
+  document.querySelectorAll(`[id^="opt${q}-"]`).forEach(el => el.classList.remove('selected'));
+  // Select chosen
+  document.getElementById(`opt${q}-${opt}`).classList.add('selected');
+  answers[q] = opt;
+  qualify[q] = isQualified;
+  document.getElementById(`btn${q}`).disabled = false;
+}
+
+function nextScreen(current) {
+  if (!qualify[current]) {
+    showReject();
+    return;
+  }
+  document.getElementById(`screen${current}`).classList.remove('active');
+  const next = current + 1;
+  document.getElementById(`screen${next}`).classList.add('active');
+
+  // Update progress dots
+  document.getElementById(`dot${current}`).classList.remove('active');
+  document.getElementById(`dot${current}`).classList.add('done');
+  if (next <= 2) {
+    document.getElementById(`dot${next}`).classList.add('active');
+  }
+}
+
+function finish() {
+  if (!qualify[2]) {
+    showReject();
+    return;
+  }
+  document.getElementById('screen2').classList.remove('active');
+  document.getElementById('dot2').classList.remove('active');
+  document.getElementById('dot2').classList.add('done');
+  document.getElementById('progressBar').style.display = 'none';
+  document.getElementById('screenSuccess').classList.add('active');
+}
+
+function showReject() {
+  document.querySelectorAll('.screen.active').forEach(s => s.classList.remove('active'));
+  document.getElementById('progressBar').style.display = 'none';
+  document.getElementById('screenReject').classList.add('active');
+}
+</script>
+</body>
+</html>
